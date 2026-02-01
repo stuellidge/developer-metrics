@@ -1,0 +1,25 @@
+# API Clients
+PyGithub>=2.1.1
+atlassian-python-api>=3.41.0
+
+# Data Processing
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Visualization
+plotly>=5.18.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# Jupyter
+jupyterlab>=4.0.0
+nbconvert>=7.0.0
+ipywidgets>=8.0.0
+
+# Utilities
+python-dotenv>=1.0.0
+tqdm>=4.65.0
+
+# Testing
+pytest>=7.4.0
+pytest-cov>=4.1.0
