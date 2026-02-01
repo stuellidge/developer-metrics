@@ -55,7 +55,7 @@ def transform_pr_to_dict(pr) -> dict:
         'number': pr.number,
         'title': pr.title,
         'body': pr.body,
-        'author': pr.user.login,
+        'author': pr.user.login if pr.user else None,
         'state': pr.state,
         'merged': pr.merged,
         'created_at': pr.created_at,

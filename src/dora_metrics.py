@@ -243,14 +243,22 @@ def calculate_all_dora_metrics(
 
     Returns:
         Dictionary with all DORA metrics and their tiers
+
+    Note:
+        When deployments_df is not provided, merged PRs are used as a proxy for
+        deployment frequency. However, Change Failure Rate will be returned as
+        None since we cannot determine failures without actual deployment data.
+        To get accurate CFR, provide deployment data with an 'is_failure' column.
     """
+    # Track whether we have real deployment data for CFR calculation
+    has_real_deployment_data = deployments_df is not None and not deployments_df.empty
+
     # Use merged PRs as deployment proxy if no deployment data provided
-    if deployments_df is None or deployments_df.empty:
+    if not has_real_deployment_data:
         if not prs_df.empty and 'merged' in prs_df.columns:
             merged_prs = prs_df[prs_df['merged'] == True].copy()
             if not merged_prs.empty and 'merged_at' in merged_prs.columns:
                 deployments_df = merged_prs.rename(columns={'merged_at': 'deployed_at'})
-                deployments_df['is_failure'] = False  # Assume no failures without data
             else:
                 deployments_df = pd.DataFrame()
         else:
@@ -262,7 +270,8 @@ def calculate_all_dora_metrics(
     # Calculate each metric
     dep_freq = calculate_deployment_frequency(deployments_df, days)
     lead_time = calculate_lead_time(prs_df)
-    cfr = calculate_change_failure_rate(deployments_df)
+    # Only calculate CFR if we have real deployment data with failure information
+    cfr = calculate_change_failure_rate(deployments_df) if has_real_deployment_data else None
     mttr = calculate_mttr(incidents_df)
 
     return {
@@ -282,7 +291,8 @@ def calculate_all_dora_metrics(
         'change_failure_rate': {
             'value': cfr,
             'unit': 'percentage',
-            'tier': classify_tier('change_failure_rate', cfr),
+            'tier': classify_tier('change_failure_rate', cfr) if cfr is not None else 'Unknown',
+            'note': None if has_real_deployment_data else 'No deployment data available - provide deployments_df with is_failure column',
         },
         'mttr': {
             'value': mttr['mean_hours'],
